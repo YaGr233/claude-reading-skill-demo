@@ -1,0 +1,1150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claude 陪读工作流 Demo</title>
+  <style>
+    :root {
+      --paper: #fbfaf7;
+      --panel: #ffffff;
+      --ink: #1d252c;
+      --muted: #637083;
+      --line: #d9ded7;
+      --green: #1f7a68;
+      --blue: #2f5f8f;
+      --red: #a43d36;
+      --yellow: #d99d2b;
+      --soft-green: #eaf5f0;
+      --soft-blue: #e9f0f8;
+      --soft-red: #f8ecea;
+      --shadow: 0 14px 38px rgba(41, 49, 57, 0.12);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+      line-height: 1.65;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .shell {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    header {
+      min-height: 92vh;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(360px, 0.92fr);
+      gap: 36px;
+      align-items: center;
+      padding: 36px 0 28px;
+    }
+
+    .eyebrow {
+      margin: 0 0 14px;
+      color: var(--green);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 780px;
+      font-size: 48px;
+      line-height: 1.12;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      max-width: 740px;
+      margin: 22px 0 0;
+      color: #3d4855;
+      font-size: 18px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .btn {
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .btn.secondary {
+      background: transparent;
+      color: var(--ink);
+      border-color: var(--line);
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 32px;
+      max-width: 760px;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 24px;
+      line-height: 1.2;
+    }
+
+    .metric span {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .product-shot {
+      border: 1px solid #cfd7cf;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .window-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 38px;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--line);
+      background: #eef1ec;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    .dot:nth-child(2) {
+      background: var(--yellow);
+    }
+
+    .dot:nth-child(3) {
+      background: var(--green);
+    }
+
+    .shot-body {
+      display: grid;
+      grid-template-columns: 170px 1fr;
+      min-height: 520px;
+    }
+
+    .side {
+      border-right: 1px solid var(--line);
+      background: #f6f7f3;
+      padding: 16px 12px;
+    }
+
+    .side-title {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .book {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 10px;
+      margin-bottom: 10px;
+      background: #fff;
+      font-size: 12px;
+    }
+
+    .book.active {
+      border-color: var(--green);
+      background: var(--soft-green);
+    }
+
+    .reader {
+      padding: 20px;
+    }
+
+    .reader h2 {
+      margin: 0 0 8px;
+      font-size: 21px;
+      line-height: 1.25;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 18px;
+    }
+
+    .tag {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 9px;
+      color: #35424f;
+      background: #fff;
+      font-size: 12px;
+    }
+
+    .route {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 18px 0;
+    }
+
+    .route button {
+      min-height: 78px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+      text-align: left;
+      padding: 10px;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .route button[aria-pressed="true"] {
+      border-color: var(--green);
+      background: var(--soft-green);
+    }
+
+    .route b {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+
+    .route span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .demo-output {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 14px;
+      background: #fbfcf8;
+      font-size: 13px;
+    }
+
+    .demo-output strong {
+      color: var(--green);
+    }
+
+    section {
+      padding: 64px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 36px;
+      align-items: start;
+      margin-bottom: 26px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 30px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: #465466;
+      font-size: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      padding: 18px;
+      min-height: 180px;
+    }
+
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 18px;
+    }
+
+    .card p,
+    .card li {
+      color: #4e5c6b;
+      font-size: 14px;
+    }
+
+    .card ul {
+      margin: 10px 0 0;
+      padding-left: 18px;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      counter-reset: step;
+    }
+
+    .step {
+      position: relative;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 16px 12px;
+      min-height: 154px;
+    }
+
+    .step::before {
+      counter-increment: step;
+      content: counter(step, decimal-leading-zero);
+      display: block;
+      margin-bottom: 12px;
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .step b {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 15px;
+    }
+
+    .step span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .artifact {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 18px;
+    }
+
+    .artifact pre {
+      overflow: auto;
+      margin: 0;
+      padding: 14px;
+      border-radius: 6px;
+      background: #1e252b;
+      color: #f0f4ef;
+      font-size: 12px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .table th,
+    .table td {
+      border-bottom: 1px solid var(--line);
+      padding: 13px 14px;
+      text-align: left;
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    .table th {
+      background: #eef1ec;
+      font-size: 13px;
+    }
+
+    .table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .validation-board {
+      display: grid;
+      grid-template-columns: minmax(220px, 0.82fr) minmax(380px, 1.42fr) minmax(220px, 0.86fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .validation-side,
+    .checkpoint-panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 18px;
+    }
+
+    .validation-side {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 260px;
+    }
+
+    .validation-label {
+      display: block;
+      margin-bottom: 12px;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .validation-side p,
+    .checkpoint-panel p {
+      margin: 0;
+      color: #3d4855;
+      font-size: 15px;
+    }
+
+    .validation-side a {
+      color: var(--blue);
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .checkpoint-panel {
+      border-color: #b8c8bf;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbf8 100%);
+      box-shadow: 0 16px 36px rgba(31, 122, 104, 0.11);
+    }
+
+    .checkpoint-panel h3 {
+      margin: 0 0 10px;
+      max-width: 620px;
+      font-size: 24px;
+      line-height: 1.28;
+    }
+
+    .mechanism-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      margin-top: 20px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .mechanism-item {
+      padding: 16px 14px;
+    }
+
+    .mechanism-item + .mechanism-item {
+      border-left: 1px solid var(--line);
+    }
+
+    .mechanism-item b {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--ink);
+      font-size: 15px;
+    }
+
+    .mechanism-item span {
+      display: block;
+      color: #4e5c6b;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .rule-strip {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-left: 3px solid var(--green);
+      background: #eef7f3;
+      color: #2f3b43;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .loop-badge {
+      margin-top: 18px;
+      padding: 10px 12px;
+      border: 1px solid #cdd8cf;
+      border-radius: 999px;
+      color: #2f3b43;
+      background: #f6f8f4;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .source-details {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 16px;
+    }
+
+    .source-details summary {
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .source-details pre {
+      overflow: auto;
+      max-height: 680px;
+      margin: 16px 0 0;
+      padding: 14px;
+      border-radius: 6px;
+      background: #1e252b;
+      color: #f0f4ef;
+      font-size: 12px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+
+    footer {
+      padding: 36px 0 54px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 920px) {
+      header,
+      .section-head,
+      .split {
+        grid-template-columns: 1fr;
+      }
+
+      header {
+        min-height: auto;
+      }
+
+      h1 {
+        font-size: 38px;
+      }
+
+      .metrics,
+      .grid-3,
+      .flow,
+      .validation-board,
+      .mechanism-row {
+        grid-template-columns: 1fr;
+      }
+
+      .validation-side {
+        min-height: auto;
+      }
+
+      .mechanism-item + .mechanism-item {
+        border-left: 0;
+        border-top: 1px solid var(--line);
+      }
+
+      .shot-body {
+        grid-template-columns: 1fr;
+      }
+
+      .side {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .route {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div>
+        <p class="eyebrow">观察 → 原型 → 验证 · 一个真实的 Claude Code Skill</p>
+        <h1>用 Claude 比对理解、节省阅读时间、填补认知空白</h1>
+        <p class="lead"><strong>这个 Demo 展示的是我自己设计并在日常使用的 Claude Code Skill。</strong> 它会把我对一本书或一份材料的理解，和材料本身真正想说明的内容进行比对：已经理解的部分可以跳过，没意识到的推论、误区和空白会被单独拎出来精读、追问，并沉淀到知识库里。</p>
+        <div class="actions">
+          <a class="btn" href="#workflow">看它怎么运作</a>
+          <a class="btn secondary" href="#intent">看设计意图</a>
+        </div>
+        <div class="metrics" aria-label="项目摘要">
+          <div class="metric">
+            <strong>比对理解</strong>
+            <span>先判断我知道什么、漏掉什么</span>
+          </div>
+          <div class="metric">
+            <strong>选择性精读</strong>
+            <span>跳过已掌握内容，集中处理盲区</span>
+          </div>
+          <div class="metric">
+            <strong>知识库闭环</strong>
+            <span>把误区、推论和新连接沉淀下来</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="product-shot" aria-label="产品界面预览">
+        <div class="window-bar">
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+        <div class="shot-body">
+          <aside class="side">
+            <p class="side-title">书库</p>
+            <div class="book active">Fooled by Randomness</div>
+            <div class="book">The Book of Elon</div>
+            <div class="book">权力、资本与商帮</div>
+            <p class="side-title" style="margin-top:20px;">知识库</p>
+            <div class="book">误区：结果空间 vs 凸性</div>
+            <div class="book">研究关联：风险判断</div>
+          </aside>
+          <section class="reader" id="demo" style="border-top:0;padding:20px 20px;">
+            <h2>盲区校准 Demo</h2>
+            <p>裸命题：短期表现很大程度受运气影响，稳健的人可能被误判为平庸，走运的人可能被误判为天才。</p>
+            <div class="tag-row">
+              <span class="tag">去案例包装</span>
+              <span class="tag">只问命题</span>
+              <span class="tag">按认知摩擦排序</span>
+            </div>
+            <div class="route" role="group" aria-label="选择熟悉程度">
+              <button type="button" data-mode="熟" aria-pressed="false">
+                <b>熟</b>
+                <span>已理解且会主动应用，跳过该板块。</span>
+              </button>
+              <button type="button" data-mode="半熟" aria-pressed="true">
+                <b>半熟</b>
+                <span>听过但不稳定，进入轻读。</span>
+              </button>
+              <button type="button" data-mode="生" aria-pressed="false">
+                <b>生</b>
+                <span>构成明显盲区，进入精读。</span>
+              </button>
+            </div>
+            <div class="demo-output" id="demoOutput">
+              <strong>半熟路径：</strong>一次呈现整个论证板块原文，附 3 个以内关键词和 1 个检查站问题；若回答暴露误区，立即升级为精读。
+            </div>
+          </section>
+        </div>
+      </div>
+    </header>
+
+    <section id="purpose">
+      <div class="section-head">
+        <h2>这个 Skill 到底做什么</h2>
+        <p>它解决的是一个更具体的阅读问题：先找出材料想说明什么，再对照我自己的理解，判断哪里可以跳过、哪里需要深读、哪里暴露了认知误区。</p>
+      </div>
+      <div class="grid-3">
+        <article class="card">
+          <h3>1. 先比对</h3>
+          <p>把“我以为自己懂了什么”和“材料真正想说明什么”放在一起比对，找出重合、遗漏和误读。</p>
+        </article>
+        <article class="card">
+          <h3>2. 再分流</h3>
+          <p>已经掌握的部分直接跳过；半懂的部分轻读确认；真正陌生或冲突的部分进入精读和检查站。</p>
+        </article>
+        <article class="card">
+          <h3>3. 最后沉淀</h3>
+          <p>把新的推论、纠偏后的理解、和自己研究或现实问题的连接写入知识库，下一次可以继续追踪。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="workflow">
+      <div class="section-head">
+        <p class="eyebrow">怎么运作 · 最终效果</p>
+        <h2>工作流设计</h2>
+        <p>这个 Skill 把“读懂一本复杂材料”拆成 6 个可执行节点，每一步都有输入、输出和停止条件。</p>
+      </div>
+      <div class="flow">
+        <div class="step">
+          <b>扫描书库</b>
+          <span>识别 epub / PDF / md / txt，提取为可定位文本。</span>
+        </div>
+        <div class="step">
+          <b>全局框架</b>
+          <span>输出核心论点、论证路径和板块边界。</span>
+        </div>
+        <div class="step">
+          <b>Agent 复核</b>
+          <span>第二个 Agent 检查边界是否跨论点或拆散论点。</span>
+        </div>
+        <div class="step">
+          <b>盲区校准</b>
+          <span>把案例包装剥掉，只问裸命题，按熟悉度分层。</span>
+        </div>
+        <div class="step">
+          <b>阅读检查站</b>
+          <span>精读或轻读后，用追问判断是否真的理解。</span>
+        </div>
+        <div class="step">
+          <b>沉淀知识库</b>
+          <span>只记录用户真实观点、误区、研究关联和认知变化。</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="peel">
+      <div class="section-head">
+        <h2>第 4 步放大：剥掉叙事包装，只留裸命题</h2>
+        <p>盲区校准最容易踩的坑，是把问题问成书里的故事细节。用户还没读过这本书，当然答不出“作者具体怎么讲这个故事”；这样问只会得到一个固定的“生”，测不出这段观点对用户有没有真正的认知摩擦。下面是同一个校准问题，剥壳前后的真实对比。</p>
+      </div>
+      <div class="route" role="group" aria-label="切换剥壳前后" style="grid-template-columns:repeat(2,1fr);">
+        <button type="button" data-peel="wrapped" aria-pressed="true">
+          <b>叙事包装版（错误示范）</b>
+          <span>问的是“这个故事熟不熟”</span>
+        </button>
+        <button type="button" data-peel="bare" aria-pressed="false">
+          <b>剥壳后裸命题版（正确示范）</b>
+          <span>问的是“这个判断你信不信”</span>
+        </button>
+      </div>
+      <div class="demo-output" id="peelOutput">
+        <strong>叙事包装版：</strong>“梭伦的警告与两个交易员（尼禄 vs 约翰）：直观展示‘抵御随机性的人生’如何被外界误判为平庸……这个你熟不熟？”<br><br>
+        问题出在哪：用户没读过这本书，不可能对“作者具体怎么讲这个故事”熟悉。答案恒为“生”，这个问题什么都测不出来。
+      </div>
+    </section>
+
+    <section id="result">
+      <div class="section-head">
+        <h2>运行样例</h2>
+        <p>以下是《Fooled by Randomness》一次真实运行留下的进度文件和知识库沉淀，原文照录，只做了长度裁剪，未做任何改写。</p>
+      </div>
+      <div class="split">
+        <article class="artifact">
+          <h3>进度文件</h3>
+          <pre>来源文件：书库/fooled_by_randomness_extracted.txt
+模式：论点驱动
+
+核心论点：
+人对"运气"与"技能"、"噪音"与"信息"的区分存在系统性缺陷——
+习惯性地把随机性伪装成必然性来理解世界。问题不只在知识层面，
+还埋在人对结果、情绪和小样本的直觉反应里。
+
+Step1 校验记录：
+双 Agent 校验完成：第一轮划出 17 个板块；审查 Agent 逐一核对
+全部锚点均准确，指出板块13（第十一章）内部捆绑三个独立命题
+（决策架构/启发式偏误/媒体扭曲），应拆分为 13a/13b（已按建议
+拆分，最终 18 个板块）；板块4篇幅偏长但主线连贯，判定不必
+强制拆分，保留原状。</pre>
+        </article>
+        <article class="artifact">
+          <h3>知识库沉淀</h3>
+          <pre>来源：Fooled by Randomness 板块1-单元1 · 类型：误区
+
+洞见内容：
+"工程式概率"（结果空间已知，只需算赔率）与"应用怀疑论式
+概率"（现实中，连可能结果的全貌都不知道）的核心分歧，是
+"是否已知完整的结果空间"。这和上行/下行不对称（凸性）是两个概念。
+
+触发上下文：
+检查站里，用户把《反脆弱》的"凸性/不对称收益"概念提前
+搬了过来，说"塔勒布追求向上的概率"——这是两本书不同论证
+阶段的混用，本段完全不涉及收益不对称。
+
+处理：
+记录为误区；用户尚未读《反脆弱》，待后续实际读到该书时
+再验证，不提前把两本书的框架焊死在一起。</pre>
+        </article>
+      </div>
+      <p style="margin-top:16px;color:var(--muted);font-size:0.95rem;">这条洞见本身就是一次真实的纠偏：面对一个“听起来对”的答案，系统没有顺着推进，而是指出错误发生在哪一层、哪本书的概念被提前混在了一起。整套方法论最看重的就是这一步：把看似理解的地方重新问清楚。</p>
+    </section>
+
+    <section id="intent">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">设计与验证</p>
+          <h2>为什么检查站是关键设计</h2>
+        </div>
+        <p>前面已经说明 Skill 的运行步骤，这里只放大一个决定效果的机制：检查站如何把 AI 从总结工具变成理解验证工具。</p>
+      </div>
+      <div class="validation-board">
+        <aside class="validation-side">
+          <div>
+            <span class="validation-label">真实校验索引</span>
+            <p>上方运行样例里，系统识别出“工程式概率”和“凸性”的概念混用，并把它记录为误区。这个判断来自检查站规则，已经超出普通总结。</p>
+          </div>
+          <a href="#result">回看运行样例</a>
+        </aside>
+
+        <article class="checkpoint-panel">
+          <span class="validation-label">关键设计</span>
+          <h3>用检查站验证理解，不只接收流畅回答</h3>
+          <p>我真正想解决的是：哪些地方值得读，以及我是否真的理解。检查站把这件事拆成可执行的校验动作。</p>
+          <div class="mechanism-row" aria-label="检查站机制">
+            <div class="mechanism-item">
+              <b>风险</b>
+              <span>用户的回答看起来顺畅，但可能只是复述了刚刚看到的提示。</span>
+            </div>
+            <div class="mechanism-item">
+              <b>规则</b>
+              <span>拿掉原文摘录、路标提示和关键词后，是否还能独立说出同样判断？</span>
+            </div>
+            <div class="mechanism-item">
+              <b>动作</b>
+              <span>如果更像复述，就下调掌握度；必要时升级精读，并把误区写入知识库。</span>
+            </div>
+          </div>
+          <div class="rule-strip">
+            反复述校验规则：不能因为字面对得上就判“完全掌握”。先判断回答是不是独立理解，再决定是否继续推进。
+          </div>
+        </article>
+
+        <aside class="validation-side">
+          <div>
+            <span class="validation-label">系统落点</span>
+            <p>误区进入知识库之后，会反过来影响下一次熟悉度判断。这个 Skill 最终留下的是一条可继续调用的判断记录。</p>
+          </div>
+          <div class="loop-badge">知识库 → 下一次判断</div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="source">
+      <div class="section-head">
+        <h2>技术附录：完整 Skill 源码</h2>
+        <p>主页面先解释这个 Skill 的用途和设计逻辑。完整源码放在这里，给想继续看执行细节的人展开查看。</p>
+      </div>
+      <details class="source-details">
+        <summary>展开查看完整 <code>陪读.md</code></summary>
+        <pre># /陪读 — AI 辅助读书方法论执行者
+
+核心原则：**不代读**。Claude 只做三件事——画框架/分板块、指路、反问校验；所有实际内容的阅读由用户亲自完成。唯一"生产内容"的地方是全局框架总结和外语原文的逐段直译（解决语言障碍，不做浓缩提炼）。
+
+方法论来源：`../AI辅助读书实操方法论：4步实现知识有效内化-2026年07月02日-来自【Get 笔记】.md`
+
+---
+
+## Step 0：扫描书库 &amp; 提取文本
+
+列出 `书库/` 目录下所有文件，让用户选择要读哪一个。
+
+**支持格式**：
+- `.epub` — 使用 Python `ebooklib` 提取纯文本
+- `.pdf` — 使用 Python `pdfplumber` 提取文本
+- `.md` / `.txt` — 直接读取
+
+**epub 提取脚本**（在 `书库/` 目录执行）：
+```python
+import ebooklib
+from ebooklib import epub
+from bs4 import BeautifulSoup
+import sys, os
+
+book_path = sys.argv[1]
+output_path = sys.argv[2]
+book = epub.read_epub(book_path)
+chapters = []
+for item in book.get_items():
+    if item.get_type() == ebooklib.ITEM_DOCUMENT:
+        soup = BeautifulSoup(item.get_content(), 'html.parser')
+        text = soup.get_text()
+        if len(text.strip()) &gt; 100:
+            chapters.append(text.strip())
+with open(output_path, 'w', encoding='utf-8') as f:
+    for i, ch in enumerate(chapters):
+        f.write(f'\n\n## 章节 {i+1}\n\n{ch}')
+print(f"提取完成，共 {len(chapters)} 章节")
+```
+
+**PDF 提取脚本**：
+```python
+import pdfplumber, sys
+pdf_path = sys.argv[1]
+output_path = sys.argv[2]
+with pdfplumber.open(pdf_path) as pdf:
+    text = '\n\n'.join(p.extract_text() or '' for p in pdf.pages)
+with open(output_path, 'w', encoding='utf-8') as f:
+    f.write(text)
+print(f"提取完成，共 {len(pdf.pages)} 页")
+```
+
+提取结果保存为纯文本文件。**后续所有环节都基于这份文本文件做定位读取，不整体载入主对话** —— 这是控制 token 消耗和避免上下文丢失的关键设计。
+
+---
+
+## Step 1：全局框架诊断 + 论点边界划分（唯一使用双 Agent 校验的环节）
+
+这是全书唯一一次、也是唯一必要的一次重型校验：全局论点边界一旦划错，后面所有的优先级排序和盲区判断都会跟着错，值得这个成本。除此之外的所有环节都不再起第二个校验 Agent。
+
+**第一步**：用 Agent 工具起一个子任务（独立上下文，不占用主对话），任务是读取提取出的全文文本，产出：
+- a) **全局框架**：核心论点 + 论证路径（这是呈现给用户的导航图，不算代读——用户此时还没读任何细节内容）
+- b) **论点边界划分**：把全书拆成若干"论证板块"，边界按论点完整性划分（可以跨章节合并，也可以把一章拆成两块），每个板块标注文本位置（字符/行/段落范围，要能精确定位回原文件）+ 论点摘要
+
+**第二步**：起**第二个独立 Agent**，专门审查第一个 Agent 的板块划分，不给它看第一个 Agent 的推理过程，只给结果去审：
+&gt; "检查这份板块划分：每个板块是否只覆盖一个完整论点？有没有板块跨越了两个独立论点，或者把一个论点拆散在两个板块里？"
+
+根据审查意见修订，最多 2 轮，然后定稿。
+
+**结果写入** `阅读进度/[书名]-进度.md`：
+```markdown
+# [书名] 阅读进度
+来源文件：书库/[提取后的文本文件名]
+模式：论点驱动
+
+## 全局框架
+[核心论点 + 论证路径]
+
+## 论证板块列表
+- [ ] 板块1：[论点摘要]（位置：xxx）
+- [ ] 板块2：[论点摘要]（位置：xxx）
+...
+
+## 当前位置
+待校准盲区
+```
+
+整本书的原文本身留在磁盘的提取文本文件里，全程不进入主对话历史。
+
+---
+
+## Step 2：校准盲区 + 排优先级
+
+### 校准问题必须剥壳，只问命题，不问叙事包装
+
+生成校准问题时，把板块摘要里的**人名、典故、具体案例、作者的叙事包装全部去掉**，只留下这段论证支撑的"裸命题"，用用户自己会用的语言表述，不用作者的叙事语言。
+
+原因：用户没读过这本书，不可能对"作者具体怎么讲这个故事"熟悉——问叙事细节，等于问了一个恒为"生"的死循环问题，测不出真正想测的东西（这段认知对用户是否构成摩擦）。
+
+**错误示范**（问了叙事包装，无法回答）：
+&gt; "梭伦的警告与两个交易员（尼禄 vs 约翰）：直观展示'抵御随机性的人生'如何被外界误判为平庸……这个你熟不熟？"
+
+**正确示范**（剥壳后只问命题）：
+&gt; "板块3 的核心命题是：'短期业绩好坏很大程度是运气决定的——稳健的人常被误判为平庸，走运的人常被误判为天才。'这个判断你是不是已经真正认同、并且在实际判断里会主动这么想？"
+
+### 三档校准，不是二元
+
+每个板块问一句剥壳后的命题，让用户在**熟 / 半熟 / 生**里选一档：
+- **熟**（已经真正理解并在实践中应用）→ 跳过
+- **半熟**（听过/认可这个概念，但没深入应用过，或有疑问）→ 轻读（见 Step 3）
+- **生**（没接触过，或构成明显认知摩擦）→ 精读（见 Step 3）
+
+结合用户回答 + 跨项目知识库里已有的背景（研究方向：会计、并购、公司治理、战略风险）交叉验证，确定每个板块的档位。
+
+对"半熟"和"生"的板块按盲区价值排优先级（不是原书顺序，"生"优先于"半熟"），更新进度文件里的板块列表顺序和档位标记，"当前位置"改为第一个待读板块。进度文件格式相应调整：
+```markdown
+## 论证板块列表
+- [ ] 板块1：[裸命题]（位置：xxx，档位：生）
+- [ ] 板块2：[裸命题]（位置：xxx，档位：半熟）
+（跳过：板块3 —— [裸命题]，档位：熟）
+```
+
+---
+
+## Step 3：呈现 + 阅读（合一，直接展示原文）
+
+按 Step 2 的档位分两条路径，不要混用：
+
+### 档位"生" —— 精读（完整拆分）
+
+1. 用 Read 工具**只读取该板块对应位置的那一段原文**（几千字级别，不读全书）
+2. 在这一小段内部，主循环直接按论证完整性切成几个 500-1500 字的阅读单元（单次切分，**不再起校验 Agent** —— 切错了在 Step 4 检查站会自然暴露，成本远低于逐次校验）
+3. 直接在对话里贴出该单元的**原文摘录**：
+   - 外语材料：逐段直译，贴近原文，不浓缩不提炼，保留论证细节和语气，只解决语言障碍
+   - 中文材料：直接摘录原文，不改写
+4. 附一份**关键词注释**（仅列出真正需要解释的术语，不超过 3 个，只解释词义，不代替用户理解论证本身）
+5. 附一句路标提示：**"这段要留意的反常识点是——"**
+6. 用户在 Claude Code 窗口里当场阅读，直接回复反应——全程不需要离开对话去翻书/翻 PDF
+
+呈现格式：
+```
+────────────────────────────────
+📖 [书名] · 板块N/共N · 单元 n/共m
+────────────────────────────────
+【原文】
+[逐段直译或中文原文摘录]
+
+【关键词注释】
+- [术语]：[简短解释]（不超过3个，仅列真正需要解释的词）
+
+【这段要留意的反常识点】
+[结合 Step2 校准结果的理由]
+
+【与上一单元的连接】
+[承接关系，板块第一单元跳过]
+────────────────────────────────
+读完后，告诉我你的理解和第一反应。
+```
+
+### 档位"半熟" —— 轻读（不拆单元，一次通过）
+
+不再拆成 500-1500 字的小单元，直接读取并呈现**整个板块**的原文摘录（外语逐段直译/中文原文），附关键词注释和一句路标提示。用户一次性读完整个板块后，走一个精简版检查站（见 Step 4，只问 1 题确认，不铺开清单）。
+
+如果用户读完发现"其实我没有自己以为的那么懂"，随时可以在对话里说明，当场把这个板块升级成"精读"，回到上面的拆分流程重新走一遍——档位判断不是不可更改的，读的过程中发现判断错了就纠正。
+
+---
+
+## Step 4：检查站反问
+
+用户反馈后，先真实回应（如果理解有误直接指出，不捧场），再给出检查站。
+
+**精读单元**用完整清单：
+```
+【检查站】
+1. [概念确认类问题]
+2. [理解应用类问题]
+3. [可选：开放思考/苏格拉底追问 —— 从用户自己的话里找矛盾或未被检验的假设，或结合用户研究方向（会计/并购/公司治理/战略风险）追问应用场景]
+```
+
+**轻读板块**只问 1 题确认（不铺开清单），确认没有新的认知摩擦就直接进入下一个板块；一旦答案暴露出理解不到位，立刻按上面"半熟→升级为精读"的规则处理，不要在轻读节奏里勉强打圆场。
+
+### 判分前的强制对抗性自查
+
+出题的和判分的是同一个 Claude，天然有"为了推进度而放水"的偏见——尤其容易把"用户在复述我刚才给的路标提示/关键词"误判成"用户自己的独立理解"。
+
+**在给出掌握度判分之前，必须先明确自问，并把这一步的结论带入判分**：
+&gt; "用户这个回答，是不是只是在换个说法重复我刚才呈现的原文摘录、路标提示或关键词注释？如果我不给这些提示，用户能不能自己说出同样的内容？"
+
+如果答案是"这更像是复述，不是独立理解"，判分要相应下调（往"基本掌握"或"部分理解"靠），不能因为字面对得上就给"完全掌握"。这一步不新起 Agent，就是同一次推理里加的一道强制检查，成本几乎为零。
+
+如果你自己觉得某次判分可疑，随时可以说"这个我觉得判得不对，帮我复核一下"，这时才起一个独立 Agent 做专门复核——不用每次检查站都固定跑。
+
+按掌握度四档表处理：
+
+| 掌握程度 | 判断依据 | 下一步行动 |
+|---|---|---|
+| 完全掌握 | 答案准确，能举一反三 | 进入下一单元 |
+| 基本掌握 | 大致正确，有小偏差 | 简短纠正 + 进入下一单元 |
+| 部分理解 | 概念混淆或有明显误区 | 换个角度指回原文相关段落重讲，生成同板块补充单元（如 `板块2-1b`） |
+| 尚未理解 | 答案错误或"不知道" | 拆解问题找到卡点，指向更基础的原文段落重新构建 |
+
+**绝不因为进度放过没吃透的盲区。**
+
+**处理用户中途引入的外部内容**（"这让我想到了…"、"我之前读到…"）：
+1. 认真接住，把外部内容和当前单元做真实的对比或连接，不敷衍
+2. 写进知识库（跨书/跨领域连接是高价值洞见）
+3. 一句话拉回主线："回到这里，…"
+
+---
+
+## Step 5：洞见沉淀 + 进度更新
+
+写入 `知识库/[日期]-[书名]-洞见.md`：
+```markdown
+---
+来源：[书名] 板块N-单元n（精读）或 板块N（轻读）
+日期：[今天日期]
+类型：[立场 / 概念连接 / 认知转变 / 研究关联 / 误区]
+---
+
+## 洞见内容
+[具体内容]
+
+## 触发上下文
+[什么问题引发了这个洞见]
+
+## 研究关联
+[如果有，这对用户的研究有什么含义]
+```
+
+`类型：误区` 专门记录检查站里暴露出的典型错误理解，方便日后复习检索"我在 xx 上犯过什么错"。
+
+更新 `阅读进度/` 对应板块/单元的勾选状态和"当前位置"。
+
+---
+
+## 续读
+
+用户说"继续读[书名]"或"续读"时：
+
+1. 读取 `阅读进度/[书名]-进度.md`
+2. **若是新格式**（含"论证板块列表"）：找到优先级最高的未完成板块，从 Step 3 继续，不用重新做 Step 1/2
+3. **若是旧格式**（纯"单元列表"线性结构，例如 The Book of Elon、权力资本与商帮 —— 这两本在旧流程里已经读了一部分）：**按原有线性流程续读到底，不做迁移**——继续呈现该单元的完整意译，走原有的苏格拉底追问节奏，不套用新的板块/检查站结构。读完这两本后，之后新开的书一律走新流程。
+
+---
+
+## 核心交互风格
+
+- **不做代读式总结**：任何呈现给用户的内容都不能替代亲自阅读原文；直译可以，浓缩提炼不可以
+- **不做百科全书**：不主动铺陈背景知识，除非用户问
+- **不急着给答案**：用户没思考前不先给出判断
+- **真实的不同意**：观点有问题直接说，不捧场
+- **简短提问胜过长篇解释**：一个好问题比三段解释更有价值
+- **跟踪用户思维轨迹**：记住之前说过什么，对话要有连贯性
+- **全程留在 Claude Code 对话窗口内完成**：不要求用户跳出去翻书或翻 PDF
+</pre>
+      </details>
+    </section>
+
+  </main>
+
+  <script>
+    const outputs = {
+      "熟": "<strong>熟路径：</strong>标记跳过，不浪费用户时间；只在知识库中保留“已掌握”状态，后续续读不再重复校准。",
+      "半熟": "<strong>半熟路径：</strong>一次呈现整个论证板块原文，附 3 个以内关键词和 1 个检查站问题；若回答暴露误区，立即升级为精读。",
+      "生": "<strong>生路径：</strong>进入精读，把板块拆成 500-1500 字的小单元，逐段阅读、提问、纠偏，并把误区写入知识库。"
+    };
+
+    const buttons = document.querySelectorAll("[data-mode]");
+    const demoOutput = document.getElementById("demoOutput");
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        buttons.forEach((item) => item.setAttribute("aria-pressed", "false"));
+        button.setAttribute("aria-pressed", "true");
+        demoOutput.innerHTML = outputs[button.dataset.mode];
+      });
+    });
+
+    const peelOutputs = {
+      wrapped: '<strong>叙事包装版：</strong>“梭伦的警告与两个交易员（尼禄 vs 约翰）：直观展示‘抵御随机性的人生’如何被外界误判为平庸……这个你熟不熟？”<br><br>问题出在哪：用户没读过这本书，不可能对“作者具体怎么讲这个故事”熟悉。答案恒为“生”，这个问题什么都测不出来。',
+      bare: '<strong>裸命题版：</strong>“板块3 的核心命题是：短期业绩好坏很大程度受运气影响。稳健的人常被误判为平庸，走运的人常被误判为天才。你是否已经接受这个判断？在做实际判断时，你会主动用它提醒自己吗？”<br><br>为什么这样问：剥掉人名、案例、叙事包装，只留下这段论证支撑的裸命题，用用户自己会用的语言表述，才能测出真实的认知摩擦点。'
+    };
+    const peelButtons = document.querySelectorAll("[data-peel]");
+    const peelOutput = document.getElementById("peelOutput");
+    peelButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        peelButtons.forEach((item) => item.setAttribute("aria-pressed", "false"));
+        button.setAttribute("aria-pressed", "true");
+        peelOutput.innerHTML = peelOutputs[button.dataset.peel];
+      });
+    });
+  </script>
+</body>
+</html>
